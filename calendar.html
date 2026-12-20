@@ -113,6 +113,19 @@ const calendarContainer=
     "calendar"
   );
 
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g,ch=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[ch]));
+}
+
+calendarContainer.addEventListener("click",event=>{
+  const button=event.target.closest(".delete-btn");
+  if(button){
+    removeCompetition(button.dataset.id);
+  }
+});
+
 function formatDate(value){
 
   if(!value){
@@ -238,7 +251,7 @@ function removeCompetition(id){
 
       item=>
 
-        item.id!==id
+        String(item.id)!==String(id)
 
     );
 
@@ -303,21 +316,21 @@ function loadCalendar(){
 
         <h2>
 
-          ${competition.name}
+          ${escapeHtml(competition.name)}
 
         </h2>
 
         <p>
 
           📚
-          ${competition.subject||"-"}
+          ${escapeHtml(competition.subject||"-")}
 
         </p>
 
         <p>
 
           🏅
-          ${competition.level||"-"}
+          ${escapeHtml(competition.level||"-")}
 
         </p>
 
@@ -350,7 +363,7 @@ function loadCalendar(){
 
             <div class="stage">
 
-              ${stage.name}
+              ${escapeHtml(stage.name)}
 
               -
 
@@ -376,9 +389,7 @@ function loadCalendar(){
 
           class="delete-btn"
 
-          onclick="removeCompetition(
-            '${competition.id}'
-          )"
+          data-id="${escapeHtml(competition.id)}"
 
         >
 
@@ -417,7 +428,7 @@ function loadCalendar(){
               class="conflict"
             >
 
-              ${item}
+              ${escapeHtml(item)}
 
             </div>
 
@@ -441,4 +452,3 @@ loadCalendar();
 </body>
 
 </html>
-```
