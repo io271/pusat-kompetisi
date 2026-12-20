@@ -414,6 +414,12 @@
 
 "use strict";
 
+let allCompetitions = [];
+
+function safeUrl(u) {
+  return /^https?:\/\//i.test(String(u || "").trim());
+}
+
 
 
 const SUPABASE_URL =
@@ -561,6 +567,8 @@ async function loadCompetitions() {
 
 
   createFilters(data);
+
+  allCompetitions = data;
 
 
   list.innerHTML =
@@ -767,9 +775,7 @@ async function loadCompetitions() {
 
              <div style="display:flex;gap:10px;flex-wrap:wrap;">
 
-  ${
-    competition.link
-      ?
+  ${ safeUrl(competition.link) ?
       `
         <a
           href="${escapeHtml(
@@ -788,9 +794,7 @@ async function loadCompetitions() {
 
   <button
     class="calendar-btn"
-    onclick='saveToCalendar(${JSON.stringify(
-      JSON.stringify(competition)
-    )})'
+    data-id="${escapeHtml(competition.id)}"
   >
     ➕ Kalender Saya
   </button>
@@ -1167,10 +1171,16 @@ function setupSearch() {
 START
 ==================================================
 */
-function saveToCalendar(data) {
+function saveToCalendar(id) {
 
   const competition =
-    JSON.parse(data);
+    allCompetitions.find(
+      item => String(item.id) === String(id)
+    );
+
+  if (!competition) {
+    return;
+  }
 
   let calendar =
     JSON.parse(
@@ -1208,6 +1218,13 @@ function saveToCalendar(data) {
     "Berhasil ditambahkan ke kalender."
   );
 }
+document.addEventListener("click", event => {
+  const button = event.target.closest(".calendar-btn");
+  if (button) {
+    saveToCalendar(button.dataset.id);
+  }
+});
+
 document.addEventListener(
   "DOMContentLoaded",
   loadCompetitions
