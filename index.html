@@ -22,8 +22,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans
 .nav{color:var(--accent);font-weight:600;text-decoration:none}
 .nav:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7fb7bd;outline-offset:2px}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:10px;margin:24px 0 12px}
+.filters{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:10px;margin:24px 0 12px}
 input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:inherit;color:inherit}
+.filters input{grid-column:1/-1}
 .reset{padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:inherit;font-weight:500;cursor:pointer;color:var(--ink)}
 .reset:hover{background:#eef1f3}
 .count{margin:0 0 10px;color:var(--muted);font-size:14px}
@@ -101,6 +102,13 @@ details p{margin:8px 0;color:var(--muted);max-width:68ch;white-space:pre-line}
       <option value="3">Maks. ★★★</option>
       <option value="4">Maks. ★★★★</option>
     </select>
+    <select id="teamFilter" aria-label="Jumlah anggota tim">
+      <option value="">Semua jenis tim</option>
+      <option value="1">Individu</option>
+      <option value="2">Tim 2 orang</option>
+      <option value="3">Tim 3 orang</option>
+      <option value="4">Tim lebih dari 3</option>
+    </select>
     <button id="resetBtn" class="reset" type="button">Atur ulang</button>
   </section>
 
@@ -135,6 +143,16 @@ function escapeHtml(value) {
 
 function safeUrl(u) {
   return /^https?:\/\//i.test(String(u || "").trim());
+}
+
+function teamLabel(min, max) {
+  min = Number(min) || 0;
+  max = Number(max) || 0;
+  if (!min || !max) return "";
+  if (max === 1) return "Individu";
+  if (min === max) return "Tim " + min;
+  if (min === 1) return "Individu atau tim " + max;
+  return "Tim " + min + "\u2013" + max;
 }
 
 function parseDate(value) {
@@ -173,7 +191,7 @@ function rowHtml(c) {
   const stages = Array.isArray(c.stages) ? c.stages : [];
   const meta = [c.organizer, c.subject, c.level].filter(Boolean)
     .map(v => `<span>${escapeHtml(v)}</span>`).join("");
-  const chips = [c.mode, c.fee].filter(Boolean)
+  const chips = [c.mode, c.fee, teamLabel(c.team_min, c.team_max)].filter(Boolean)
     .map(v => `<span class="chip">${escapeHtml(v)}</span>`).join("");
   const diff = Number(c.difficulty) || 0;
   const diffChip = diff
@@ -186,7 +204,9 @@ function rowHtml(c) {
       data-subject="${escapeHtml(c.subject || "")}"
       data-level="${escapeHtml(c.level || "")}"
       data-mode="${escapeHtml(c.mode || "")}"
-      data-difficulty="${Number(c.difficulty) || 0}">
+      data-difficulty="${Number(c.difficulty) || 0}"
+      data-team-min="${Number(c.team_min) || 0}"
+      data-team-max="${Number(c.team_max) || 0}">
     <div class="when">
       <span class="label">Batas daftar</span>
       <span class="day">${d ? d.getDate() : "-"}</span>
@@ -259,12 +279,18 @@ function applyFilters() {
   let shown = 0;
 
   rows.forEach(row => {
+    const team = $("teamFilter").value;
+    const tMin = Number(row.dataset.teamMin) || 0;
+    const tMax = Number(row.dataset.teamMax) || 0;
+    const teamOk = !team || !tMax ||
+      (team === "4" ? tMax > 3 : tMin <= Number(team) && Number(team) <= tMax);
     const ok =
       (!q || row.textContent.toLowerCase().includes(q)) &&
       (!subject || (row.dataset.subject || "").toLowerCase() === subject) &&
       (!level || (row.dataset.level || "").toLowerCase() === level) &&
       (!mode || (row.dataset.mode || "").toLowerCase() === mode) &&
-      (!maxDiff || !Number(row.dataset.difficulty) || Number(row.dataset.difficulty) <= maxDiff);
+      (!maxDiff || !Number(row.dataset.difficulty) || Number(row.dataset.difficulty) <= maxDiff) &&
+      teamOk;
     row.hidden = !ok;
     if (ok) shown++;
   });
@@ -273,12 +299,12 @@ function applyFilters() {
   $("none").hidden = !(rows.length && shown === 0);
 }
 
-["search", "subjectFilter", "levelFilter", "modeFilter", "difficultyFilter"].forEach(id =>
+["search", "subjectFilter", "levelFilter", "modeFilter", "difficultyFilter", "teamFilter"].forEach(id =>
   $(id).addEventListener(id === "search" ? "input" : "change", applyFilters));
 
 $("resetBtn").addEventListener("click", () => {
   $("search").value = "";
-  ["subjectFilter", "levelFilter", "modeFilter", "difficultyFilter"].forEach(id => $(id).value = "");
+  ["subjectFilter", "levelFilter", "modeFilter", "difficultyFilter", "teamFilter"].forEach(id => $(id).value = "");
   applyFilters();
 });
 
