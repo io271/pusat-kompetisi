@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans
 .nav{color:var(--accent);font-weight:600;text-decoration:none}
 .nav:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7fb7bd;outline-offset:2px}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin:24px 0 12px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:10px;margin:24px 0 12px}
 input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:inherit;color:inherit}
 .reset{padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:inherit;font-weight:500;cursor:pointer;color:var(--ink)}
 .reset:hover{background:#eef1f3}
@@ -68,6 +68,10 @@ details p{margin:8px 0;color:var(--muted);max-width:68ch;white-space:pre-line}
   .thumb{grid-column:2;width:100px;height:136px}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.stars{position:relative;display:inline-block;line-height:1;color:#d3d8de;white-space:nowrap;vertical-align:-1px}
+.stars::before{content:"\2605\2605\2605\2605\2605"}
+.stars::after{content:"\2605\2605\2605\2605\2605";position:absolute;left:0;top:0;width:calc(var(--r,0) / 5 * 100%);overflow:hidden;color:#f2b01e}
+.chip .stars{font-size:15px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -89,6 +93,13 @@ details p{margin:8px 0;color:var(--muted);max-width:68ch;white-space:pre-line}
       <option value="Daring">Daring</option>
       <option value="Luring">Luring</option>
       <option value="Hibrida">Hibrida</option>
+    </select>
+    <select id="difficultyFilter" aria-label="Tingkat kesulitan">
+      <option value="">Semua kesulitan</option>
+      <option value="1">Maks. ★</option>
+      <option value="2">Maks. ★★</option>
+      <option value="3">Maks. ★★★</option>
+      <option value="4">Maks. ★★★★</option>
     </select>
     <button id="resetBtn" class="reset" type="button">Atur ulang</button>
   </section>
@@ -164,13 +175,18 @@ function rowHtml(c) {
     .map(v => `<span>${escapeHtml(v)}</span>`).join("");
   const chips = [c.mode, c.fee].filter(Boolean)
     .map(v => `<span class="chip">${escapeHtml(v)}</span>`).join("");
+  const diff = Number(c.difficulty) || 0;
+  const diffChip = diff
+    ? `<span class="chip">Kesulitan<span class="stars" style="--r:${diff}" role="img" aria-label="${String(diff).replace(".", ",")} dari 5 bintang"></span></span>`
+    : "";
   const more = stages.length || c.description;
 
   return `
   <li class="row${past ? " past" : ""}"
       data-subject="${escapeHtml(c.subject || "")}"
       data-level="${escapeHtml(c.level || "")}"
-      data-mode="${escapeHtml(c.mode || "")}">
+      data-mode="${escapeHtml(c.mode || "")}"
+      data-difficulty="${Number(c.difficulty) || 0}">
     <div class="when">
       <span class="label">Batas daftar</span>
       <span class="day">${d ? d.getDate() : "-"}</span>
@@ -180,7 +196,7 @@ function rowHtml(c) {
     <div class="body">
       <h3>${escapeHtml(c.name)}</h3>
       ${meta ? `<p class="meta">${meta}</p>` : ""}
-      ${chips ? `<p class="chips">${chips}</p>` : ""}
+      ${(chips || diffChip) ? `<p class="chips">${chips}${diffChip}</p>` : ""}
       ${more ? `
       <details>
         <summary>Tahapan dan deskripsi</summary>
@@ -238,6 +254,7 @@ function applyFilters() {
   const subject = $("subjectFilter").value.toLowerCase();
   const level = $("levelFilter").value.toLowerCase();
   const mode = $("modeFilter").value.toLowerCase();
+  const maxDiff = Number($("difficultyFilter").value) || 0;
   const rows = [...document.querySelectorAll(".row")];
   let shown = 0;
 
@@ -246,7 +263,8 @@ function applyFilters() {
       (!q || row.textContent.toLowerCase().includes(q)) &&
       (!subject || (row.dataset.subject || "").toLowerCase() === subject) &&
       (!level || (row.dataset.level || "").toLowerCase() === level) &&
-      (!mode || (row.dataset.mode || "").toLowerCase() === mode);
+      (!mode || (row.dataset.mode || "").toLowerCase() === mode) &&
+      (!maxDiff || !Number(row.dataset.difficulty) || Number(row.dataset.difficulty) <= maxDiff);
     row.hidden = !ok;
     if (ok) shown++;
   });
@@ -255,12 +273,12 @@ function applyFilters() {
   $("none").hidden = !(rows.length && shown === 0);
 }
 
-["search", "subjectFilter", "levelFilter", "modeFilter"].forEach(id =>
+["search", "subjectFilter", "levelFilter", "modeFilter", "difficultyFilter"].forEach(id =>
   $(id).addEventListener(id === "search" ? "input" : "change", applyFilters));
 
 $("resetBtn").addEventListener("click", () => {
   $("search").value = "";
-  ["subjectFilter", "levelFilter", "modeFilter"].forEach(id => $(id).value = "");
+  ["subjectFilter", "levelFilter", "modeFilter", "difficultyFilter"].forEach(id => $(id).value = "");
   applyFilters();
 });
 
