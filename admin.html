@@ -37,6 +37,10 @@ button:hover{opacity:.9}
 .full{grid-column:auto}
 .item{flex-direction:column;align-items:flex-start}
 }
+.stars{position:relative;display:inline-block;line-height:1;color:#d3d8de;white-space:nowrap;vertical-align:-1px}
+.stars::before{content:"\2605\2605\2605\2605\2605"}
+.stars::after{content:"\2605\2605\2605\2605\2605";position:absolute;left:0;top:0;width:calc(var(--r,0) / 5 * 100%);overflow:hidden;color:#f2b01e}
+.picker{display:block;width:max-content;margin-top:6px;font-size:34px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -112,6 +116,12 @@ button:hover{opacity:.9}
 </select>
 </label>
 <label>Biaya<input id="fee"></label>
+<div>
+<label>Tingkat kesulitan: <strong id="diffLabel">Belum dinilai</strong></label>
+<div id="starPicker" class="stars picker" style="--r:0" tabindex="0" role="slider" aria-label="Tingkat kesulitan" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div>
+<input id="difficulty" type="hidden" value="0">
+<button id="clearDiff" class="link-btn" type="button">Kosongkan penilaian</button>
+</div>
 <label class="full">Link Kompetisi<input id="link" type="url"></label>
 <label class="full">Deskripsi<textarea id="description"></textarea></label>
 <label class="full">Poster<input id="posterFile" type="file" accept="image/jpeg,image/png"></label>
@@ -148,6 +158,29 @@ const client=supabase.createClient(
   "sb_publishable_xrfG7-giWrMWqLTJibk7RQ_18vOUpC8"
 );
 const $=id=>document.getElementById(id);
+function updateDiff(){
+  const v=Number($("difficulty").value)||0;
+  starPicker.style.setProperty("--r",v);
+  starPicker.setAttribute("aria-valuenow",v);
+  diffLabel.textContent=v?String(v).replace(".",",")+" dari 5":"Belum dinilai";
+}
+function setDiff(v){
+  $("difficulty").value=Math.max(0,Math.min(5,Math.round(v*2)/2));
+  updateDiff();
+}
+function starValue(e){
+  const r=starPicker.getBoundingClientRect();
+  return Math.min(5,Math.max(0.5,Math.ceil((e.clientX-r.left)/r.width*10)/2));
+}
+starPicker.addEventListener("click",e=>setDiff(starValue(e)));
+starPicker.addEventListener("mousemove",e=>starPicker.style.setProperty("--r",starValue(e)));
+starPicker.addEventListener("mouseleave",updateDiff);
+starPicker.addEventListener("keydown",e=>{
+  const v=Number($("difficulty").value)||0;
+  if(e.key==="ArrowRight"||e.key==="ArrowUp"){setDiff(v+0.5);e.preventDefault()}
+  if(e.key==="ArrowLeft"||e.key==="ArrowDown"){setDiff(v-0.5);e.preventDefault()}
+});
+clearDiff.onclick=()=>setDiff(0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]));
 
 function posterFileName(url){
@@ -231,6 +264,8 @@ addStageBtn.onclick=()=>addStage();
 
 function resetForm_(){
   competitionForm.reset();
+  $("difficulty").value=0;
+  updateDiff();
   competitionId.value="";
   posterPreview.innerHTML="";
   stagesContainer.innerHTML="";
@@ -257,7 +292,7 @@ let rows=[];
 
 async function loadCompetitions(){
   const result=await client.from("competitions")
-    .select("id,name,subject,level,organizer,deadline,mode,fee,link,description,poster_url,stages")
+    .select("id,name,subject,level,organizer,deadline,mode,fee,link,description,poster_url,stages,difficulty")
     .order("deadline",{ascending:true});
 
   if(result.error){
@@ -299,6 +334,8 @@ window.editCompetition=function(id){
   $("fee").value=c.fee||"";
   $("link").value=c.link||"";
   $("description").value=c.description||"";
+  $("difficulty").value=c.difficulty||0;
+  updateDiff();
   posterPreview.innerHTML=c.poster_url?`<img src="${esc(c.poster_url)}">`:"";
   stagesContainer.innerHTML="";
   if(Array.isArray(c.stages)&&c.stages.length){
@@ -358,6 +395,7 @@ competitionForm.onsubmit=async event=>{
       fee:$("fee").value,
       link:linkVal,
       description:$("description").value.trim(),
+      difficulty:Number($("difficulty").value)||null,
       stages:stages
     };
     if(poster){payload.poster_url=poster}
@@ -390,7 +428,7 @@ competitionForm.onsubmit=async event=>{
 
 exportBtn.onclick=()=>{
   if(!rows.length){alert("Belum ada data.");return}
-  const cols=["id","name","subject","level","organizer","deadline","mode","fee","link","description","poster_url","stages"];
+  const cols=["id","name","subject","level","organizer","deadline","mode","fee","link","description","poster_url","stages","difficulty"];
   const cell=v=>{
     let s=v==null?"":(typeof v==="object"?JSON.stringify(v):String(v));
     if(/^[=+\-@]/.test(s)){s="'"+s}
