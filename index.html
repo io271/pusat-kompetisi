@@ -1,1236 +1,308 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Pusat Kompetisi</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #f5f7fb;
-      color: #172033;
-    }
-
-    header {
-      background: #11162a;
-      color: white;
-      padding: 20px 6%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 24px;
-    }
-
-    header a {
-      color: white;
-      text-decoration: none;
-    }
-
-    main {
-      max-width: 1200px;
-      margin: 30px auto;
-      padding: 0 20px;
-    }
-
-    .hero {
-      background: white;
-      padding: 30px;
-      border-radius: 18px;
-      margin-bottom: 25px;
-      border: 1px solid #e2e6ee;
-    }
-
-    .hero h2 {
-      margin-top: 0;
-      font-size: 32px;
-    }
-
-    .hero p {
-      color: #687386;
-    }
-
-    .filters {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 25px;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #dce1ea;
-      border-radius: 10px;
-      font-size: 15px;
-      background: white;
-      outline: none;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: #5b5ce2;
-    }
-
-    #list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .competition-card {
-      background: white;
-      border: 1px solid #e2e6ee;
-      border-radius: 16px;
-      overflow: hidden;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    .competition-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-    }
-
-    /*
-      POSTER
-      Seluruh gambar dipertahankan.
-      Tidak menggunakan object-fit: cover.
-    */
-
-    .poster {
-      width: 100%;
-      min-height: 240px;
-      max-height: 500px;
-      background: #eef0f5;
-
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-      padding: 10px;
-      overflow: hidden;
-
-      cursor: zoom-in;
-    }
-
-    .poster img {
-      width: 100%;
-      height: auto;
-      max-height: 480px;
-
-      object-fit: contain;
-      display: block;
-
-      border-radius: 8px;
-    }
-
-    .card-content {
-      padding: 18px;
-    }
-
-    .card-content h3 {
-      margin-top: 0;
-      margin-bottom: 10px;
-      font-size: 20px;
-    }
-
-    .card-content p {
-      color: #5f697b;
-      line-height: 1.5;
-      margin: 7px 0;
-    }
-
-    .card-content a {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 10px 14px;
-      background: #5b5ce2;
-      color: white;
-      border-radius: 9px;
-      text-decoration: none;
-    }
-
-    .card-content a:hover {
-      opacity: 0.9;
-    }
-.calendar-btn {
-
-  border: none;
-
-  padding: 10px 14px;
-
-  border-radius: 9px;
-
-  cursor: pointer;
-
-  background: #19a15f;
-
-  color: white;
-
-  font-size: 14px;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pusat Kompetisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f8;--surface:#fff;--ink:#16222e;--muted:#5d6b78;--line:#dde2e7;
+  --accent:#1d5c63;--accent-ink:#fff;--urgent:#b3321b;--urgent-bg:#fbebe7;
+  --serif:"Newsreader",Georgia,serif;--sans:"Public Sans",system-ui,sans-serif;
 }
-
-.calendar-btn:hover {
-
-  opacity: .9;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;height:60px}
+.brand{font:600 24px var(--serif);color:var(--ink);text-decoration:none}
+.nav{color:var(--accent);font-weight:600;text-decoration:none}
+.nav:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7fb7bd;outline-offset:2px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin:24px 0 12px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:inherit;color:inherit}
+.reset{padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:inherit;font-weight:500;cursor:pointer;color:var(--ink)}
+.reset:hover{background:#eef1f3}
+.count{margin:0 0 10px;color:var(--muted);font-size:14px}
+.list{list-style:none;margin:0 0 60px;padding:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:104px 1fr 88px;gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.row[hidden]{display:none}
+.when{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.day{font:600 40px/1 var(--serif)}
+.mon{font-size:13px;font-weight:600;color:var(--muted)}
+.label{font-size:12px;color:var(--muted)}
+.left{margin-top:8px;padding:2px 8px;border-radius:4px;background:#e8f0f1;color:var(--accent);font-size:13px;font-weight:600}
+.left.urgent{background:var(--urgent-bg);color:var(--urgent)}
+.left.past{background:#eceef0;color:var(--muted)}
+.row.past .body h3,.row.past .day{color:var(--muted)}
+.body h3{margin:0 0 4px;font:600 22px/1.25 var(--serif)}
+.meta{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--muted);font-size:14px}
+.chips{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;background:var(--surface)}
+details{margin:0 0 12px;font-size:14px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
+details ul{margin:8px 0;padding-left:20px}
+details p{margin:8px 0;color:var(--muted);max-width:68ch;white-space:pre-line}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:600 14px var(--sans);text-decoration:none;cursor:pointer}
+.btn.alt{background:var(--surface);color:var(--accent)}
+.btn:hover{opacity:.9}
+.thumb{width:88px;height:120px;padding:0;border:1px solid var(--line);border-radius:4px;background:#eef0f2;overflow:hidden;cursor:zoom-in;align-self:start}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.msg{padding:32px 0;text-align:center;color:var(--muted)}
+.msg.error{color:var(--urgent)}
+#posterModal{position:fixed;inset:0;background:rgba(10,16,22,.88);display:none;justify-content:center;align-items:center;padding:24px;z-index:9999;cursor:zoom-out}
+#posterModal.active{display:flex}
+#posterModal img{max-width:95vw;max-height:92vh;border-radius:4px;cursor:default}
+#closePoster{position:fixed;top:16px;right:20px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:28px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;opacity:0;transition:.2s;pointer-events:none;z-index:10000}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:760px){
+  .filters{grid-template-columns:1fr 1fr}
+  .filters input{grid-column:1/-1}
+  .row{grid-template-columns:76px 1fr;gap:14px}
+  .day{font-size:32px}
+  .thumb{grid-column:2;width:100px;height:136px}
 }
-    .loading,
-    .empty,
-    .error {
-      background: white;
-      padding: 25px;
-      border-radius: 14px;
-      text-align: center;
-      grid-column: 1 / -1;
-    }
-
-    .error {
-      color: #c62828;
-    }
-
-    /*
-      POSTER POPUP
-    */
-
-    #posterModal {
-      position: fixed;
-      inset: 0;
-
-      background: rgba(0, 0, 0, 0.88);
-
-      display: none;
-      justify-content: center;
-      align-items: center;
-
-      padding: 30px;
-
-      z-index: 9999;
-
-      cursor: zoom-out;
-    }
-
-    #posterModal.active {
-      display: flex;
-    }
-
-    #posterModal img {
-      max-width: 95vw;
-      max-height: 95vh;
-
-      width: auto;
-      height: auto;
-
-      object-fit: contain;
-
-      border-radius: 8px;
-
-      box-shadow:
-        0 15px 60px rgba(0,0,0,0.5);
-
-      cursor: default;
-    }
-
-    #closePoster {
-      position: fixed;
-
-      top: 18px;
-      right: 25px;
-
-      width: 45px;
-      height: 45px;
-
-      border: none;
-      border-radius: 50%;
-
-      background: rgba(255,255,255,0.15);
-
-      color: white;
-
-      font-size: 30px;
-      line-height: 40px;
-
-      cursor: pointer;
-
-      z-index: 10000;
-    }
-
-    #closePoster:hover {
-      background: rgba(255,255,255,0.3);
-    }
-
-    @media (max-width: 900px) {
-      #list {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .filters {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
-      header {
-        padding: 18px;
-      }
-
-      header h1 {
-        font-size: 19px;
-      }
-
-      .hero h2 {
-        font-size: 25px;
-      }
-
-      #list {
-        grid-template-columns: 1fr;
-      }
-
-      .filters {
-        grid-template-columns: 1fr;
-      }
-
-      #posterModal {
-        padding: 10px;
-      }
-
-      #posterModal img {
-        max-width: 98vw;
-        max-height: 90vh;
-      }
-    }
-  </style>
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
 </head>
-
 <body>
 
-
-  <header>
-  <h1>🏆 Pusat Kompetisi</h1>
-
-  <div style="display:flex;gap:15px;">
-
-    <a href="calendar.html">
-      📅 Kalender Saya
-    </a>
-
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">Pusat Kompetisi</a>
+    <a class="nav" href="calendar.html">Kalender Saya</a>
   </div>
 </header>
 
-<main>
-
-  <section class="hero">
-    <h2>Temukan Kompetisi</h2>
-
-    <p>
-      Daftar berbagai kompetisi
-      akademik dan non-akademik
-      yang dapat kamu ikuti.
-    </p>
+<main class="wrap">
+  <section class="filters" aria-label="Filter kompetisi">
+    <input id="search" type="search" placeholder="Cari nama, penyelenggara, atau bidang" aria-label="Cari kompetisi">
+    <select id="subjectFilter" aria-label="Bidang"><option value="">Semua bidang</option></select>
+    <select id="levelFilter" aria-label="Tingkat"><option value="">Semua tingkat</option></select>
+    <select id="modeFilter" aria-label="Mode">
+      <option value="">Semua mode</option>
+      <option value="Daring">Daring</option>
+      <option value="Luring">Luring</option>
+      <option value="Hibrida">Hibrida</option>
+    </select>
+    <button id="resetBtn" class="reset" type="button">Atur ulang</button>
   </section>
 
-  <section class="filters">
-
-    <input
-      id="search"
-      type="search"
-      placeholder="🔎 Cari kompetisi..."
-    >
-
-    <select id="subjectFilter">
-      <option value="">
-        Semua bidang
-      </option>
-    </select>
-
-    <select id="levelFilter">
-      <option value="">
-        Semua tingkat
-      </option>
-    </select>
-
-    <select id="modeFilter">
-      <option value="">
-        Semua mode
-      </option>
-
-      <option value="Daring">
-        Daring
-      </option>
-
-      <option value="Luring">
-        Luring
-      </option>
-
-      <option value="Hibrida">
-        Hibrida
-      </option>
-    </select>
-
-  </section>
-
-  <section id="list">
-    <div class="loading">
-      Memuat kompetisi...
-    </div>
-  </section>
-
+  <p id="count" class="count" aria-live="polite"></p>
+  <ol id="list" class="list"><li class="msg">Memuat kompetisi...</li></ol>
+  <p id="none" class="msg" hidden>Tidak ada kompetisi yang cocok. Coba ubah atau atur ulang filter.</p>
 </main>
 
-<!-- POSTER POPUP -->
-
-<div id="posterModal">
-
-  <button
-    id="closePoster"
-    aria-label="Tutup poster"
-  >
-    ×
-  </button>
-
-  <img
-    id="modalPoster"
-    src=""
-    alt="Poster kompetisi"
-  >
-
+<div id="posterModal" role="dialog" aria-modal="true" aria-label="Poster kompetisi">
+  <button id="closePoster" aria-label="Tutup poster">&times;</button>
+  <img id="modalPoster" src="" alt="Poster kompetisi">
 </div>
-
-<!-- Supabase client -->
+<div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-
 "use strict";
 
+const db = window.supabase.createClient(
+  "https://ybwxzmqkjeuksylhhskb.supabase.co",
+  "sb_publishable_xrfG7-giWrMWqLTJibk7RQ_18vOUpC8"
+);
+
 let allCompetitions = [];
+const $ = id => document.getElementById(id);
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[ch]));
+}
 
 function safeUrl(u) {
   return /^https?:\/\//i.test(String(u || "").trim());
 }
 
-
-
-const SUPABASE_URL =
-  "https://ybwxzmqkjeuksylhhskb.supabase.co";
-
-const SUPABASE_KEY =
-  "sb_publishable_xrfG7-giWrMWqLTJibk7RQ_18vOUpC8";
-
-
-const db =
-  window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-
-/*
-==================================================
-HTML ESCAPE
-==================================================
-*/
-
-function escapeHtml(value) {
-
-  return String(value ?? "")
-    .replace(
-      /[&<>"']/g,
-      character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      }[character])
-    );
+function parseDate(value) {
+  if (!value) return null;
+  const d = new Date(String(value).length === 10 ? value + "T00:00:00" : value);
+  return isNaN(d) ? null : d;
 }
-
-
-/*
-==================================================
-DATE
-==================================================
-*/
 
 function formatDate(value) {
-
-  if (!value) {
-    return "-";
-  }
-
-  const date =
-    new Date(
-      String(value).length === 10
-        ? value + "T00:00:00"
-        : value
-    );
-
-  if (isNaN(date)) {
-    return value;
-  }
-
-  return date.toLocaleDateString(
-    "id-ID",
-    {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }
-  );
+  const d = parseDate(value);
+  return d ? d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : (value || "-");
 }
 
+function daysLeft(value) {
+  const d = parseDate(value);
+  if (!d) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((d - today) / 86400000);
+}
 
-/*
-==================================================
-LOAD DATA
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 2200);
+}
 
-INDEX.HTML HANYA MELAKUKAN SELECT.
+function rowHtml(c) {
+  const n = daysLeft(c.deadline);
+  const d = parseDate(c.deadline);
+  const past = n !== null && n < 0;
+  const urgent = n !== null && n >= 0 && n <= 7;
+  const leftText = n === null ? "" : past ? "Berakhir" : n === 0 ? "Hari ini" : n === 1 ? "Besok" : n + " hari lagi";
+  const stages = Array.isArray(c.stages) ? c.stages : [];
+  const meta = [c.organizer, c.subject, c.level].filter(Boolean)
+    .map(v => `<span>${escapeHtml(v)}</span>`).join("");
+  const chips = [c.mode, c.fee].filter(Boolean)
+    .map(v => `<span class="chip">${escapeHtml(v)}</span>`).join("");
+  const more = stages.length || c.description;
 
-Tidak ada INSERT.
-Tidak ada UPDATE.
-Tidak ada DELETE.
-==================================================
-*/
+  return `
+  <li class="row${past ? " past" : ""}"
+      data-subject="${escapeHtml(c.subject || "")}"
+      data-level="${escapeHtml(c.level || "")}"
+      data-mode="${escapeHtml(c.mode || "")}">
+    <div class="when">
+      <span class="label">Batas daftar</span>
+      <span class="day">${d ? d.getDate() : "-"}</span>
+      <span class="mon">${d ? d.toLocaleDateString("id-ID", { month: "short", year: "numeric" }) : ""}</span>
+      ${leftText ? `<span class="left${urgent ? " urgent" : ""}${past ? " past" : ""}">${leftText}</span>` : ""}
+    </div>
+    <div class="body">
+      <h3>${escapeHtml(c.name)}</h3>
+      ${meta ? `<p class="meta">${meta}</p>` : ""}
+      ${chips ? `<p class="chips">${chips}</p>` : ""}
+      ${more ? `
+      <details>
+        <summary>Tahapan dan deskripsi</summary>
+        ${stages.length ? `<ul>${stages.map(s => `<li>${escapeHtml(s.name)}: ${formatDate(s.date)}</li>`).join("")}</ul>` : ""}
+        ${c.description ? `<p>${escapeHtml(c.description)}</p>` : ""}
+      </details>` : ""}
+      <div class="acts">
+        ${safeUrl(c.link) ? `<a class="btn" href="${escapeHtml(c.link)}" target="_blank" rel="noopener noreferrer">Daftar</a>` : ""}
+        <button class="btn alt cal-btn" type="button" data-id="${escapeHtml(c.id)}">Simpan ke kalender</button>
+      </div>
+    </div>
+    ${c.poster_url ? `
+    <button class="thumb" type="button" data-poster="${escapeHtml(c.poster_url)}" aria-label="Perbesar poster ${escapeHtml(c.name)}">
+      <img src="${escapeHtml(c.poster_url)}" alt="" loading="lazy">
+    </button>` : ""}
+  </li>`;
+}
 
 async function loadCompetitions() {
-
-  const list =
-    document.getElementById("list");
-
-  list.innerHTML = `
-    <div class="loading">
-      Memuat kompetisi...
-    </div>
-  `;
-
-
-  const {
-    data,
-    error
-  } =
-    await db
-      .from("competitions")
-      .select("*")
-      .order(
-        "deadline",
-        {
-          ascending: true
-        }
-      );
-
+  const list = $("list");
+  const { data, error } = await db.from("competitions").select("*").order("deadline", { ascending: true });
 
   if (error) {
-
-    console.error(
-      "Supabase error:",
-      error
-    );
-
-    list.innerHTML = `
-      <div class="error">
-        Gagal memuat kompetisi.
-        <br><br>
-        ${escapeHtml(error.message)}
-      </div>
-    `;
-
+    console.error("Supabase error:", error);
+    list.innerHTML = `<li class="msg error">Gagal memuat kompetisi. ${escapeHtml(error.message)}</li>`;
+    return;
+  }
+  if (!data || !data.length) {
+    list.innerHTML = `<li class="msg">Belum ada kompetisi yang tersedia.</li>`;
     return;
   }
 
+  // Yang masih berlangsung dulu (terdekat di atas), yang sudah lewat di bawah.
+  const upcoming = data.filter(c => (daysLeft(c.deadline) ?? 0) >= 0);
+  const past = data.filter(c => (daysLeft(c.deadline) ?? 0) < 0).reverse();
+  allCompetitions = [...upcoming, ...past];
 
-  if (
-    !data ||
-    data.length === 0
-  ) {
-
-    list.innerHTML = `
-      <div class="empty">
-        Belum ada kompetisi
-        yang tersedia.
-      </div>
-    `;
-
-    return;
-  }
-
-
-  createFilters(data);
-
-  allCompetitions = data;
-
-
-  list.innerHTML =
-    data
-      .map(
-        competition => `
-
-          <article
-            class="competition-card"
-
-            data-subject="${escapeHtml(
-              competition.subject || ""
-            )}"
-
-            data-level="${escapeHtml(
-              competition.level || ""
-            )}"
-
-            data-mode="${escapeHtml(
-              competition.mode || ""
-            )}"
-          >
-
-            ${
-              competition.poster_url
-                ?
-                `
-                  <div
-                    class="poster"
-                    data-poster="${escapeHtml(
-                      competition.poster_url
-                    )}"
-                  >
-
-                    <img
-                      src="${escapeHtml(
-                        competition.poster_url
-                      )}"
-
-                      alt="Poster ${escapeHtml(
-                        competition.name
-                      )}"
-
-                      loading="lazy"
-                    >
-
-                  </div>
-                `
-                :
-                ""
-            }
-
-            <div class="card-content">
-
-              <h3>
-                ${escapeHtml(
-                  competition.name
-                )}
-              </h3>
-
-              ${
-                competition.subject
-                  ?
-                  `
-                    <p>
-                      📚 ${escapeHtml(
-                        competition.subject
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-
-              ${
-                competition.level
-                  ?
-                  `
-                    <p>
-                      🏅 ${escapeHtml(
-                        competition.level
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-
-              ${
-                competition.organizer
-                  ?
-                  `
-                    <p>
-                      🏢 ${escapeHtml(
-                        competition.organizer
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-
-              ${
-                competition.deadline
-                  ?
-                  `
-                    <p>
-                      ⏳ Pendaftaran:
-                      ${formatDate(
-                        competition.deadline
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-              ${
-  Array.isArray(competition.stages) &&
-  competition.stages.length > 0
-    ?
-    `
-      <p>
-        <strong>📅 Tahapan Kompetisi</strong>
-      </p>
-
-      <ul>
-
-        ${
-          competition.stages
-            .map(
-              stage => `
-                <li>
-                  ${escapeHtml(stage.name)}
-                  -
-                  ${formatDate(stage.date)}
-                </li>
-              `
-            )
-            .join("")
-        }
-
-      </ul>
-    `
-    :
-    ""
+  createFilters(allCompetitions);
+  list.innerHTML = allCompetitions.map(rowHtml).join("");
+  applyFilters();
 }
-
-              ${
-                competition.date
-                  ?
-                  `
-                    <p>
-                      📅 Kompetisi:
-                      ${formatDate(
-                        competition.date
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-
-              ${
-                competition.mode
-                  ?
-                  `
-                    <p>
-                      💻 ${escapeHtml(
-                        competition.mode
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-
-              ${
-                competition.fee
-                  ?
-                  `
-                    <p>
-                      💰 ${escapeHtml(
-                        competition.fee
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-
-              ${
-                competition.description
-                  ?
-                  `
-                    <p>
-                      ${escapeHtml(
-                        competition.description
-                      )}
-                    </p>
-                  `
-                  :
-                  ""
-              }
-
-             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-
-  ${ safeUrl(competition.link) ?
-      `
-        <a
-          href="${escapeHtml(
-            competition.link
-          )}"
-
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Daftar
-        </a>
-      `
-      :
-      ""
-  }
-
-  <button
-    class="calendar-btn"
-    data-id="${escapeHtml(competition.id)}"
-  >
-    ➕ Kalender Saya
-  </button>
-
-</div>
-
-            </div>
-
-          </article>
-
-        `
-      )
-      .join("");
-
-
-  setupPosterClick();
-  setupSearch();
-}
-
-
-/*
-==================================================
-POSTER POPUP
-==================================================
-*/
-
-function setupPosterClick() {
-
-  const modal =
-    document.getElementById(
-      "posterModal"
-    );
-
-  const modalImage =
-    document.getElementById(
-      "modalPoster"
-    );
-
-
-  document
-    .querySelectorAll(".poster")
-    .forEach(
-      poster => {
-
-        poster.addEventListener(
-          "click",
-          event => {
-
-            event.stopPropagation();
-
-            const url =
-              poster.dataset.poster;
-
-            if (!url) {
-              return;
-            }
-
-            modalImage.src = url;
-
-            modal.classList.add(
-              "active"
-            );
-
-            document.body.style.overflow =
-              "hidden";
-          }
-        );
-
-      }
-    );
-}
-
-
-/*
-==================================================
-CLOSE POPUP
-==================================================
-*/
-
-function closePoster() {
-
-  const modal =
-    document.getElementById(
-      "posterModal"
-    );
-
-  const image =
-    document.getElementById(
-      "modalPoster"
-    );
-
-
-  modal.classList.remove(
-    "active"
-  );
-
-  image.src = "";
-
-  document.body.style.overflow =
-    "";
-}
-
-
-document
-  .getElementById("closePoster")
-  .addEventListener(
-    "click",
-    closePoster
-  );
-
-
-document
-  .getElementById("posterModal")
-  .addEventListener(
-    "click",
-    event => {
-
-      if (
-        event.target.id ===
-        "posterModal"
-      ) {
-
-        closePoster();
-
-      }
-
-    }
-  );
-
-
-document.addEventListener(
-  "keydown",
-  event => {
-
-    if (
-      event.key === "Escape"
-    ) {
-
-      closePoster();
-
-    }
-
-  }
-);
-
-
-/*
-==================================================
-FILTER OPTIONS
-==================================================
-*/
 
 function createFilters(data) {
-
-  const subjectFilter =
-    document.getElementById(
-      "subjectFilter"
-    );
-
-  const levelFilter =
-    document.getElementById(
-      "levelFilter"
-    );
-
-
-  const subjects =
-    [
-      ...new Set(
-        data
-          .map(
-            item => item.subject
-          )
-          .filter(Boolean)
-      )
-    ].sort();
-
-
-  subjectFilter.innerHTML = `
-    <option value="">
-      Semua bidang
-    </option>
-
-    ${
-      subjects
-        .map(
-          subject => `
-            <option value="${escapeHtml(
-              subject
-            )}">
-              ${escapeHtml(
-                subject
-              )}
-            </option>
-          `
-        )
-        .join("")
-    }
-  `;
-
-
-  const levels =
-    [
-      ...new Set(
-        data
-          .map(
-            item => item.level
-          )
-          .filter(Boolean)
-      )
-    ].sort();
-
-
-  levelFilter.innerHTML = `
-    <option value="">
-      Semua tingkat
-    </option>
-
-    ${
-      levels
-        .map(
-          level => `
-            <option value="${escapeHtml(
-              level
-            )}">
-              ${escapeHtml(
-                level
-              )}
-            </option>
-          `
-        )
-        .join("")
-    }
-  `;
+  const fill = (id, key, label) => {
+    const values = [...new Set(data.map(i => i[key]).filter(Boolean))].sort();
+    $(id).innerHTML = `<option value="">${label}</option>` +
+      values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+  };
+  fill("subjectFilter", "subject", "Semua bidang");
+  fill("levelFilter", "level", "Semua tingkat");
 }
 
+function applyFilters() {
+  const q = $("search").value.toLowerCase().trim();
+  const subject = $("subjectFilter").value.toLowerCase();
+  const level = $("levelFilter").value.toLowerCase();
+  const mode = $("modeFilter").value.toLowerCase();
+  const rows = [...document.querySelectorAll(".row")];
+  let shown = 0;
 
-/*
-==================================================
-SEARCH & FILTER
-==================================================
-*/
+  rows.forEach(row => {
+    const ok =
+      (!q || row.textContent.toLowerCase().includes(q)) &&
+      (!subject || (row.dataset.subject || "").toLowerCase() === subject) &&
+      (!level || (row.dataset.level || "").toLowerCase() === level) &&
+      (!mode || (row.dataset.mode || "").toLowerCase() === mode);
+    row.hidden = !ok;
+    if (ok) shown++;
+  });
 
-function setupSearch() {
-
-  const search =
-    document.getElementById(
-      "search"
-    );
-
-  const subject =
-    document.getElementById(
-      "subjectFilter"
-    );
-
-  const level =
-    document.getElementById(
-      "levelFilter"
-    );
-
-  const mode =
-    document.getElementById(
-      "modeFilter"
-    );
-
-
-  function applyFilters() {
-
-    const query =
-      search.value
-        .toLowerCase()
-        .trim();
-
-    const selectedSubject =
-      subject.value
-        .toLowerCase();
-
-    const selectedLevel =
-      level.value
-        .toLowerCase();
-
-    const selectedMode =
-      mode.value
-        .toLowerCase();
-
-
-    document
-      .querySelectorAll(
-        ".competition-card"
-      )
-      .forEach(
-        card => {
-
-          const text =
-            card.textContent
-              .toLowerCase();
-
-          const cardSubject =
-            (
-              card.dataset.subject ||
-              ""
-            ).toLowerCase();
-
-          const cardLevel =
-            (
-              card.dataset.level ||
-              ""
-            ).toLowerCase();
-
-          const cardMode =
-            (
-              card.dataset.mode ||
-              ""
-            ).toLowerCase();
-
-
-          const matchesSearch =
-            !query ||
-            text.includes(query);
-
-          const matchesSubject =
-            !selectedSubject ||
-            cardSubject ===
-              selectedSubject;
-
-          const matchesLevel =
-            !selectedLevel ||
-            cardLevel ===
-              selectedLevel;
-
-          const matchesMode =
-            !selectedMode ||
-            cardMode ===
-              selectedMode;
-
-
-          card.style.display =
-            matchesSearch &&
-            matchesSubject &&
-            matchesLevel &&
-            matchesMode
-              ? ""
-              : "none";
-
-        }
-      );
-
-  }
-
-
-  search.addEventListener(
-    "input",
-    applyFilters
-  );
-
-  subject.addEventListener(
-    "change",
-    applyFilters
-  );
-
-  level.addEventListener(
-    "change",
-    applyFilters
-  );
-
-  mode.addEventListener(
-    "change",
-    applyFilters
-  );
+  $("count").textContent = rows.length ? `Menampilkan ${shown} dari ${rows.length} kompetisi` : "";
+  $("none").hidden = !(rows.length && shown === 0);
 }
 
+["search", "subjectFilter", "levelFilter", "modeFilter"].forEach(id =>
+  $(id).addEventListener(id === "search" ? "input" : "change", applyFilters));
 
-/*
-==================================================
-START
-==================================================
-*/
-function saveToCalendar(id) {
-
-  const competition =
-    allCompetitions.find(
-      item => String(item.id) === String(id)
-    );
-
-  if (!competition) {
-    return;
-  }
-
-  let calendar =
-    JSON.parse(
-      localStorage.getItem(
-        "competitionCalendar"
-      ) || "[]"
-    );
-
-  const exists =
-    calendar.some(
-      item =>
-        item.id ===
-        competition.id
-    );
-
-  if (exists) {
-
-    alert(
-      "Kompetisi sudah ada di kalender."
-    );
-
-    return;
-  }
-
-  calendar.push(
-    competition
-  );
-
-  localStorage.setItem(
-    "competitionCalendar",
-    JSON.stringify(calendar)
-  );
-
-  alert(
-    "Berhasil ditambahkan ke kalender."
-  );
-}
-document.addEventListener("click", event => {
-  const button = event.target.closest(".calendar-btn");
-  if (button) {
-    saveToCalendar(button.dataset.id);
-  }
+$("resetBtn").addEventListener("click", () => {
+  $("search").value = "";
+  ["subjectFilter", "levelFilter", "modeFilter"].forEach(id => $(id).value = "");
+  applyFilters();
 });
 
-document.addEventListener(
-  "DOMContentLoaded",
-  loadCompetitions
-);
+/* Poster popup */
+function closePoster() {
+  $("posterModal").classList.remove("active");
+  $("modalPoster").src = "";
+  document.body.style.overflow = "";
+}
 
+document.addEventListener("click", event => {
+  const thumb = event.target.closest(".thumb");
+  if (thumb) {
+    $("modalPoster").src = thumb.dataset.poster;
+    $("posterModal").classList.add("active");
+    document.body.style.overflow = "hidden";
+    return;
+  }
+  const button = event.target.closest(".cal-btn");
+  if (button) saveToCalendar(button.dataset.id);
+});
+
+$("closePoster").addEventListener("click", closePoster);
+$("posterModal").addEventListener("click", e => { if (e.target.id === "posterModal") closePoster(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePoster(); });
+
+/* Kalender (disimpan di browser) */
+function saveToCalendar(id) {
+  const competition = allCompetitions.find(c => String(c.id) === String(id));
+  if (!competition) return;
+
+  const calendar = JSON.parse(localStorage.getItem("competitionCalendar") || "[]");
+  if (calendar.some(item => String(item.id) === String(competition.id))) {
+    toast("Kompetisi sudah ada di kalender.");
+    return;
+  }
+  calendar.push(competition);
+  localStorage.setItem("competitionCalendar", JSON.stringify(calendar));
+  toast("Ditambahkan ke kalender.");
+}
+
+document.addEventListener("DOMContentLoaded", loadCompetitions);
 </script>
-
 </body>
 </html>
