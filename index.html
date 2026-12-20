@@ -188,7 +188,7 @@ function rowHtml(c) {
         ${c.description ? `<p>${escapeHtml(c.description)}</p>` : ""}
       </details>` : ""}
       <div class="acts">
-        ${safeUrl(c.link) ? `<a class="btn" href="${escapeHtml(c.link)}" target="_blank" rel="noopener noreferrer">Daftar</a>` : ""}
+        ${safeUrl(c.link) ? `<a class="btn" href="${escapeHtml(c.link)}" target="_blank" rel="noopener noreferrer">Info</a>` : ""}
         <button class="btn alt cal-btn" type="button" data-id="${escapeHtml(c.id)}">Simpan ke kalender</button>
       </div>
     </div>
