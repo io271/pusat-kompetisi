@@ -1,6 +1,3 @@
-
-Admin
- · HTML
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -47,9 +44,9 @@ button:hover{opacity:.9}
 <strong>🏆 Pusat Kompetisi - Admin</strong>
 <a href="index.html">Lihat situs publik</a>
 </header>
- 
+
 <main>
- 
+
 <!-- LOGIN -->
 <section id="loginPanel" class="panel">
 <h2>🔐 Login Admin</h2>
@@ -67,7 +64,7 @@ button:hover{opacity:.9}
 <div id="loginError" class="error"></div>
 </form>
 </section>
- 
+
 <!-- SET NEW PASSWORD (muncul setelah klik tautan di email) -->
 <section id="resetPanel" class="panel hidden">
 <h2>🔑 Buat Password Baru</h2>
@@ -84,10 +81,10 @@ button:hover{opacity:.9}
 <div id="resetMsg"></div>
 </form>
 </section>
- 
+
 <!-- ADMIN -->
 <section id="adminPanel" class="hidden">
- 
+
 <div class="panel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
 <div>
@@ -97,7 +94,7 @@ button:hover{opacity:.9}
 <button id="logoutBtn" class="secondary" type="button">Keluar</button>
 </div>
 </div>
- 
+
 <form id="competitionForm" class="panel">
 <h2 id="formTitle">Tambah Kompetisi</h2>
 <input id="competitionId" type="hidden">
@@ -131,15 +128,18 @@ button:hover{opacity:.9}
 <button id="saveBtn" type="submit">Simpan Kompetisi</button>
 </div>
 </form>
- 
+
 <section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
 <h2>Daftar Kompetisi</h2>
+<button id="exportBtn" class="secondary" type="button">Unduh CSV (cadangan)</button>
+</div>
 <div id="competitionList">Memuat...</div>
 </section>
- 
+
 </section>
 </main>
- 
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const ADMIN_EMAIL="raphael09wijaya@gmail.com";
@@ -148,24 +148,36 @@ const client=supabase.createClient(
   "sb_publishable_xrfG7-giWrMWqLTJibk7RQ_18vOUpC8"
 );
 const $=id=>document.getElementById(id);
- 
+const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]));
+
+function posterFileName(url){
+  const m=String(url||"").match(/\/posters\/([^?]+)$/);
+  return m?decodeURIComponent(m[1]):null;
+}
+async function removePoster(url){
+  try{
+    const name=posterFileName(url);
+    if(name){await client.storage.from("posters").remove([name])}
+  }catch(e){console.error(e)}
+}
+
 /* ---------- LUPA / RESET PASSWORD ---------- */
- 
+
 let recovering=location.hash.includes("type=recovery");
- 
+
 function showReset(){
   loginPanel.classList.add("hidden");
   adminPanel.classList.add("hidden");
   resetPanel.classList.remove("hidden");
 }
- 
+
 client.auth.onAuthStateChange(event=>{
   if(event==="PASSWORD_RECOVERY"){
     recovering=true;
     showReset();
   }
 });
- 
+
 forgotBtn.onclick=async()=>{
   const email=loginEmail.value.trim();
   if(!email){
@@ -184,7 +196,7 @@ forgotBtn.onclick=async()=>{
   loginError.className="success";
   loginError.textContent="Tautan reset sudah dikirim. Cek inbox dan folder spam.";
 };
- 
+
 resetForm.onsubmit=async event=>{
   event.preventDefault();
   if(newPassword.value!==confirmPassword.value){
@@ -203,20 +215,20 @@ resetForm.onsubmit=async event=>{
   await client.auth.signOut();
   setTimeout(()=>{location.href=location.origin+location.pathname},1800);
 };
- 
+
 /* ---------- TAHAPAN ---------- */
- 
+
 function addStage(name="",date=""){
-  stagesContainer.insertAdjacentHTML("beforeend",`
-    <div class="stage-row">
-      <input class="stage-name" placeholder="Nama tahap" value="${name}">
-      <input class="stage-date" type="date" value="${date}">
-      <button type="button" onclick="this.parentElement.remove()">X</button>
-    </div>
-  `);
+  const row=document.createElement("div");
+  row.className="stage-row";
+  row.innerHTML=`<input class="stage-name" placeholder="Nama tahap"><input class="stage-date" type="date"><button type="button">X</button>`;
+  row.querySelector(".stage-name").value=name;
+  row.querySelector(".stage-date").value=date;
+  row.querySelector("button").onclick=()=>row.remove();
+  stagesContainer.appendChild(row);
 }
 addStageBtn.onclick=()=>addStage();
- 
+
 function resetForm_(){
   competitionForm.reset();
   competitionId.value="";
@@ -226,9 +238,9 @@ function resetForm_(){
   formTitle.textContent="Tambah Kompetisi";
   cancelEditBtn.classList.add("hidden");
 }
- 
+
 /* ---------- POSTER ---------- */
- 
+
 async function uploadPoster(){
   const file=posterFile.files[0];
   if(!file){return null}
@@ -238,16 +250,16 @@ async function uploadPoster(){
   if(upload.error){throw upload.error}
   return client.storage.from("posters").getPublicUrl(filename).data.publicUrl;
 }
- 
+
 /* ---------- DAFTAR KOMPETISI ---------- */
- 
+
 let rows=[];
- 
+
 async function loadCompetitions(){
   const result=await client.from("competitions")
     .select("id,name,subject,level,organizer,deadline,mode,fee,link,description,poster_url,stages")
     .order("deadline",{ascending:true});
- 
+
   if(result.error){
     competitionList.innerHTML=result.error.message;
     return;
@@ -260,10 +272,10 @@ async function loadCompetitions(){
   competitionList.innerHTML=rows.map(c=>`
     <div class="item">
       <div class="item-left">
-        ${c.poster_url?`<div class="poster-small"><img src="${c.poster_url}"></div>`:""}
+        ${c.poster_url?`<div class="poster-small"><img src="${esc(c.poster_url)}"></div>`:""}
         <div>
-          <strong>${c.name}</strong>
-          <div class="muted">${c.subject||""}</div>
+          <strong>${esc(c.name)}</strong>
+          <div class="muted">${esc(c.subject||"")}</div>
         </div>
       </div>
       <div>
@@ -273,7 +285,7 @@ async function loadCompetitions(){
     </div>
   `).join("");
 }
- 
+
 window.editCompetition=function(id){
   const c=rows.find(row=>String(row.id)===String(id));
   if(!c){return}
@@ -287,7 +299,7 @@ window.editCompetition=function(id){
   $("fee").value=c.fee||"";
   $("link").value=c.link||"";
   $("description").value=c.description||"";
-  posterPreview.innerHTML=c.poster_url?`<img src="${c.poster_url}">`:"";
+  posterPreview.innerHTML=c.poster_url?`<img src="${esc(c.poster_url)}">`:"";
   stagesContainer.innerHTML="";
   if(Array.isArray(c.stages)&&c.stages.length){
     c.stages.forEach(s=>addStage(s.name,s.date));
@@ -298,33 +310,44 @@ window.editCompetition=function(id){
   cancelEditBtn.classList.remove("hidden");
   window.scrollTo({top:0,behavior:"smooth"});
 };
- 
+
 window.deleteCompetition=async function(id){
   if(!confirm("Hapus kompetisi?")){return}
+  const old=rows.find(r=>String(r.id)===String(id));
   const result=await client.from("competitions").delete().eq("id",id);
   if(result.error){alert(result.error.message);return}
+  if(old&&old.poster_url){await removePoster(old.poster_url)}
   loadCompetitions();
 };
- 
+
 posterFile.onchange=()=>{
   const file=posterFile.files[0];
   if(!file){return}
   posterPreview.innerHTML=`<img src="${URL.createObjectURL(file)}">`;
 };
- 
+
 cancelEditBtn.onclick=resetForm_;
- 
+
 competitionForm.onsubmit=async event=>{
   event.preventDefault();
+  if(saveBtn.disabled){return}
+  const linkVal=$("link").value.trim();
+  if(linkVal&&!/^https?:\/\//i.test(linkVal)){
+    formMessage.className="error";
+    formMessage.textContent="Link harus diawali http:// atau https://";
+    return;
+  }
+  saveBtn.disabled=true;
+  let poster=null;
   try{
-    const poster=await uploadPoster();
+    poster=await uploadPoster();
     const stages=[...document.querySelectorAll(".stage-row")]
       .map(row=>({
         name:row.querySelector(".stage-name").value,
         date:row.querySelector(".stage-date").value
       }))
       .filter(s=>s.name&&s.date);
- 
+
     const payload={
       name:$("name").value,
       subject:$("subject").value,
@@ -333,12 +356,12 @@ competitionForm.onsubmit=async event=>{
       deadline:$("deadline").value,
       mode:$("mode").value,
       fee:$("fee").value,
-      link:$("link").value,
+      link:linkVal,
       description:$("description").value.trim(),
       stages:stages
     };
     if(poster){payload.poster_url=poster}
- 
+
     let result;
     if(competitionId.value){
       result=await client.from("competitions").update(payload).eq("id",competitionId.value);
@@ -346,7 +369,12 @@ competitionForm.onsubmit=async event=>{
       result=await client.from("competitions").insert(payload);
     }
     if(result.error){throw result.error}
- 
+
+    if(poster&&competitionId.value){
+      const old=rows.find(r=>String(r.id)===String(competitionId.value));
+      if(old&&old.poster_url){await removePoster(old.poster_url)}
+    }
+
     formMessage.className="success";
     formMessage.textContent="Berhasil disimpan.";
     resetForm_();
@@ -354,11 +382,29 @@ competitionForm.onsubmit=async event=>{
   }catch(error){
     formMessage.className="error";
     formMessage.textContent=error.message;
+    if(poster){await removePoster(poster)}
+  }finally{
+    saveBtn.disabled=false;
   }
 };
- 
+
+exportBtn.onclick=()=>{
+  if(!rows.length){alert("Belum ada data.");return}
+  const cols=["id","name","subject","level","organizer","deadline","mode","fee","link","description","poster_url","stages"];
+  const cell=v=>{
+    let s=v==null?"":(typeof v==="object"?JSON.stringify(v):String(v));
+    if(/^[=+\-@]/.test(s)){s="'"+s}
+    return '"'+s.replace(/"/g,'""')+'"';
+  };
+  const csv=[cols.join(",")].concat(rows.map(r=>cols.map(c=>cell(r[c])).join(","))).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+  a.download="kompetisi-"+new Date().toISOString().slice(0,10)+".csv";
+  a.click();
+};
+
 /* ---------- LOGIN / LOGOUT ---------- */
- 
+
 function showAdmin(email){
   loginPanel.classList.add("hidden");
   resetPanel.classList.add("hidden");
@@ -366,7 +412,7 @@ function showAdmin(email){
   adminEmail.textContent=email;
   loadCompetitions();
 }
- 
+
 loginForm.onsubmit=async event=>{
   event.preventDefault();
   loginError.className="error";
@@ -386,12 +432,12 @@ loginForm.onsubmit=async event=>{
   }
   showAdmin(login.data.user.email);
 };
- 
+
 logoutBtn.onclick=async()=>{
   await client.auth.signOut();
   location.reload();
 };
- 
+
 (async()=>{
   addStage();
   if(recovering){showReset();return}
@@ -403,4 +449,3 @@ logoutBtn.onclick=async()=>{
 </script>
 </body>
 </html>
- 
