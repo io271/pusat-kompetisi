@@ -122,6 +122,8 @@ button:hover{opacity:.9}
 <input id="difficulty" type="hidden" value="0">
 <button id="clearDiff" class="link-btn" type="button">Kosongkan penilaian</button>
 </div>
+<label>Anggota tim minimal<input id="teamMin" type="number" min="1" max="50" placeholder="1 = individu"></label>
+<label>Anggota tim maksimal<input id="teamMax" type="number" min="1" max="50" placeholder="Kosongkan jika tidak tahu"></label>
 <label class="full">Link Kompetisi<input id="link" type="url"></label>
 <label class="full">Deskripsi<textarea id="description"></textarea></label>
 <label class="full">Poster<input id="posterFile" type="file" accept="image/jpeg,image/png"></label>
@@ -292,7 +294,7 @@ let rows=[];
 
 async function loadCompetitions(){
   const result=await client.from("competitions")
-    .select("id,name,subject,level,organizer,deadline,mode,fee,link,description,poster_url,stages,difficulty")
+    .select("id,name,subject,level,organizer,deadline,mode,fee,link,description,poster_url,stages,difficulty,team_min,team_max")
     .order("deadline",{ascending:true});
 
   if(result.error){
@@ -334,6 +336,8 @@ window.editCompetition=function(id){
   $("fee").value=c.fee||"";
   $("link").value=c.link||"";
   $("description").value=c.description||"";
+  $("teamMin").value=c.team_min??"";
+  $("teamMax").value=c.team_max??"";
   $("difficulty").value=c.difficulty||0;
   updateDiff();
   posterPreview.innerHTML=c.poster_url?`<img src="${esc(c.poster_url)}">`:"";
@@ -374,6 +378,15 @@ competitionForm.onsubmit=async event=>{
     formMessage.textContent="Link harus diawali http:// atau https://";
     return;
   }
+  let tmin=parseInt($("teamMin").value,10)||null;
+  let tmax=parseInt($("teamMax").value,10)||null;
+  if(tmin&&!tmax){tmax=tmin}
+  if(tmax&&!tmin){tmin=tmax}
+  if(tmin&&tmax&&tmax<tmin){
+    formMessage.className="error";
+    formMessage.textContent="Anggota maksimal tidak boleh lebih kecil dari minimal.";
+    return;
+  }
   saveBtn.disabled=true;
   let poster=null;
   try{
@@ -396,6 +409,8 @@ competitionForm.onsubmit=async event=>{
       link:linkVal,
       description:$("description").value.trim(),
       difficulty:Number($("difficulty").value)||null,
+      team_min:tmin,
+      team_max:tmax,
       stages:stages
     };
     if(poster){payload.poster_url=poster}
@@ -428,7 +443,7 @@ competitionForm.onsubmit=async event=>{
 
 exportBtn.onclick=()=>{
   if(!rows.length){alert("Belum ada data.");return}
-  const cols=["id","name","subject","level","organizer","deadline","mode","fee","link","description","poster_url","stages","difficulty"];
+  const cols=["id","name","subject","level","organizer","deadline","mode","fee","link","description","poster_url","stages","difficulty","team_min","team_max"];
   const cell=v=>{
     let s=v==null?"":(typeof v==="object"?JSON.stringify(v):String(v));
     if(/^[=+\-@]/.test(s)){s="'"+s}
