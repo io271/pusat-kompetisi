@@ -35,6 +35,15 @@ button{border:1px solid var(--line);padding:8px 14px;border-radius:6px;cursor:po
 .delete-btn:hover{background:var(--urgent-bg)}
 .empty{background:var(--surface);padding:32px;border-radius:6px;border:1px solid var(--line);text-align:center;color:var(--muted)}
 a:focus-visible,button:focus-visible{outline:3px solid #7fb7bd;outline-offset:2px}
+.month{margin:28px auto 4px;font:600 18px var(--serif)}
+.ev{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev-date{width:52px;text-align:center;flex-shrink:0}
+.ev-date .d{display:block;font:600 26px/1 var(--serif)}
+.ev-date .m{font-size:12px;text-transform:uppercase;color:var(--muted)}
+.ev.past{opacity:.5}
+.muted{color:var(--muted)}
+.saved-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.section-title{margin:34px auto 6px;font:600 20px var(--serif)}
 </style>
 
 </head>
@@ -58,337 +67,91 @@ a:focus-visible,button:focus-visible{outline:3px solid #7fb7bd;outline-offset:2p
 <div id="calendar"></div>
 
 <script>
+const root=document.getElementById("calendar");
+const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]));
+const toDate=v=>new Date(v+"T00:00:00");
+const fmt=v=>toDate(v).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+const monthKey=v=>toDate(v).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
 
-const calendarContainer=
-  document.getElementById(
-    "calendar"
-  );
-
-function escapeHtml(value){
-  return String(value ?? "").replace(/[&<>"']/g,ch=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  }[ch]));
-}
-
-calendarContainer.addEventListener("click",event=>{
-  const button=event.target.closest(".delete-btn");
-  if(button){
-    removeCompetition(button.dataset.id);
-  }
+root.addEventListener("click",e=>{
+  const b=e.target.closest(".delete-btn");
+  if(b){removeCompetition(b.dataset.id)}
 });
 
-function formatDate(value){
-
-  if(!value){
-
-    return "-";
-
-  }
-
-  const date=
-    new Date(
-      value+"T00:00:00"
-    );
-
-  return date.toLocaleDateString(
-    "id-ID",
-    {
-      day:"numeric",
-      month:"long",
-      year:"numeric"
-    }
-  );
-
-}
-
-function detectConflict(items){
-
-  const conflicts=[];
-
-  const allStages=[];
-
-  items.forEach(
-    competition=>{
-
-      if(
-        Array.isArray(
-          competition.stages
-        )
-      ){
-
-        competition.stages.forEach(
-          stage=>{
-
-            allStages.push({
-
-              competition:
-                competition.name,
-
-              stage:
-                stage.name,
-
-              date:
-                stage.date
-
-            });
-
-          }
-        );
-
-      }
-
-    }
-  );
-
-  for(
-    let i=0;
-    i<allStages.length;
-    i++
-  ){
-
-    for(
-      let j=i+1;
-      j<allStages.length;
-      j++
-    ){
-
-      if(
-
-        allStages[i].date===
-
-        allStages[j].date
-
-      ){
-
-        conflicts.push(
-
-          `${allStages[i].competition}
-          (${allStages[i].stage})
-          bertabrakan dengan
-          ${allStages[j].competition}
-          (${allStages[j].stage})
-          pada
-          ${formatDate(
-            allStages[i].date
-          )}`
-
-        );
-
-      }
-
-    }
-
-  }
-
-  return conflicts;
-
+function getSaved(){
+  return JSON.parse(localStorage.getItem("competitionCalendar")||"[]");
 }
 
 function removeCompetition(id){
-
-  let calendar=
-
-    JSON.parse(
-
-      localStorage.getItem(
-        "competitionCalendar"
-      )||"[]"
-
-    );
-
-  calendar=
-
-    calendar.filter(
-
-      item=>
-
-        String(item.id)!==String(id)
-
-    );
-
-  localStorage.setItem(
-
-    "competitionCalendar",
-
-    JSON.stringify(
-      calendar
-    )
-
-  );
-
+  const left=getSaved().filter(item=>String(item.id)!==String(id));
+  localStorage.setItem("competitionCalendar",JSON.stringify(left));
   loadCalendar();
+}
 
+function eventRow(e,past){
+  const d=toDate(e.date);
+  return `<div class="ev${past?" past":""}">
+    <div class="ev-date"><span class="d">${d.getDate()}</span><span class="m">${d.toLocaleDateString("id-ID",{month:"short"})}</span></div>
+    <div><strong>${esc(e.what)}</strong><div class="muted">${esc(e.name)}</div></div>
+  </div>`;
 }
 
 function loadCalendar(){
-
-  const competitions=
-
-    JSON.parse(
-
-      localStorage.getItem(
-        "competitionCalendar"
-      )||"[]"
-
-    );
-
-  if(
-    competitions.length===0
-  ){
-
-    calendarContainer.innerHTML=
-
-      `
-      <div class="empty">
-
-        Belum ada kompetisi
-        di kalender.
-
-      </div>
-      `;
-
+  const comps=getSaved();
+  if(!comps.length){
+    root.innerHTML='<div class="empty">Belum ada kompetisi di kalender.</div>';
     return;
-
   }
 
-  const conflicts=
+  const events=[];
+  comps.forEach(c=>{
+    if(c.deadline){events.push({date:c.deadline,what:"Batas pendaftaran",name:c.name})}
+    (Array.isArray(c.stages)?c.stages:[]).forEach(s=>{
+      if(s.date){events.push({date:s.date,what:s.name,name:c.name})}
+    });
+  });
+  events.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
 
-    detectConflict(
-      competitions
-    );
+  const t=new Date();
+  const today=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  const upcoming=events.filter(e=>e.date>=today);
+  const past=events.filter(e=>e.date<today).reverse();
 
-  calendarContainer.innerHTML=
+  // Bentrok: tanggal yang sama untuk kompetisi berbeda (hanya yang akan datang)
+  const byDate={};
+  upcoming.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
+  const conflicts=Object.keys(byDate).filter(d=>new Set(byDate[d].map(e=>e.name)).size>1);
 
-    competitions.map(
-
-      competition=>`
-
-      <div class="card">
-
-        <h2>
-
-          ${escapeHtml(competition.name)}
-
-        </h2>
-
-        <p>
-
-          ${escapeHtml(competition.subject||"-")}
-
-        </p>
-
-        <p>
-
-          ${escapeHtml(competition.level||"-")}
-
-        </p>
-
-        <p>Batas daftar: ${formatDate(competition.deadline)}</p>
-
-        <h3>
-
-          Tahapan
-
-        </h3>
-
-        ${
-
-          Array.isArray(
-            competition.stages
-          )
-
-          ?
-
-          competition.stages.map(
-
-            stage=>`
-
-            <div class="stage">
-
-              ${escapeHtml(stage.name)}
-
-              -
-
-              ${formatDate(
-                stage.date
-              )}
-
-            </div>
-
-            `
-
-          ).join("")
-
-          :
-
-          ""
-
-        }
-
-        <br>
-
-        <button
-
-          class="delete-btn"
-
-          data-id="${escapeHtml(competition.id)}"
-
-        >
-
-          Hapus
-
-        </button>
-
-      </div>
-
-      `
-
-    ).join("");
-
-  if(
-    conflicts.length
-  ){
-
-    calendarContainer.innerHTML+=
-
-      `
-      <div class="card">
-
-        <h2>
-
-          Bentrok Jadwal
-
-        </h2>
-
-        ${
-
-          conflicts.map(
-
-            item=>`
-
-            <div
-              class="conflict"
-            >
-
-              ${escapeHtml(item)}
-
-            </div>
-
-            `
-
-          ).join("")
-
-        }
-
-      </div>
-      `;
-
+  let html="";
+  if(conflicts.length){
+    html+='<div class="card"><h2>Bentrok Jadwal</h2>'+conflicts.map(d=>
+      '<div class="conflict">'+esc(fmt(d))+": "+byDate[d].map(e=>esc(e.name)+" ("+esc(e.what)+")").join(" dan ")+"</div>"
+    ).join("")+"</div>";
   }
 
+  if(upcoming.length){
+    let lastMonth="";
+    upcoming.forEach(e=>{
+      const m=monthKey(e.date);
+      if(m!==lastMonth){html+='<h2 class="month">'+esc(m)+"</h2>";lastMonth=m}
+      html+=eventRow(e,false);
+    });
+  }else{
+    html+='<div class="empty">Tidak ada jadwal yang akan datang.</div>';
+  }
+
+  if(past.length){
+    html+='<h2 class="section-title">Sudah lewat</h2>'+past.map(e=>eventRow(e,true)).join("");
+  }
+
+  html+='<h2 class="section-title">Kompetisi tersimpan</h2>'+comps.map(c=>
+    '<div class="saved-row"><span>'+esc(c.name)+'</span><button class="delete-btn" type="button" data-id="'+esc(c.id)+'">Hapus</button></div>'
+  ).join("");
+
+  root.innerHTML=html;
 }
 
 loadCalendar();
-
 </script>
 
 </body>
